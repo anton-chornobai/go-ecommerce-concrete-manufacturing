@@ -7,11 +7,10 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/anton-chornobai/beton.git/internal/modules/user/domain"
-	jwtmanager "github.com/anton-chornobai/beton.git/internal/modules/user/infra/jwt"
+	"github.com/anton-chornobai/beton.git/internal/modules/auth/domain"
+	jwtmanager "github.com/anton-chornobai/beton.git/internal/modules/auth/infra/jwt"
 	"github.com/anton-chornobai/beton.git/pkg/utils"
 )
-
 
 type TokenManager interface {
 	GenerateToken(id string, role string) (string, error)
@@ -48,85 +47,85 @@ func NewUserService(repo domain.Repository, tokenManager TokenManager, passwordH
 }
 
 func (s *UserService) SignupByEmail(
-    ctx context.Context,
-    email, password string,
+	ctx context.Context,
+	email, password string,
 ) error {
-    if err := utils.ValidatePasswordAndEmail(email, password); err != nil {
-        return err
-    }
+	if err := utils.ValidatePasswordAndEmail(email, password); err != nil {
+		return err
+	}
 
-    hashedPassword, err := s.passwordHasher.HashPassword(password)
-    if err != nil {
-        return fmt.Errorf("signup failed: %w", err)
-    }
+	hashedPassword, err := s.passwordHasher.HashPassword(password)
+	if err != nil {
+		return fmt.Errorf("signup failed: %w", err)
+	}
 
-    user := domain.CreateUserWithEmail(email, hashedPassword)
+	user := domain.CreateUserWithEmail(email, hashedPassword)
 
-    verificationCode, err := s.verificationManager.GenerateCode()
-    if err != nil {
-        s.log.Warn("failed to generate verification code")
-        return fmt.Errorf("failed to generate verification code: %w", err)
-    }
+	verificationCode, err := s.verificationManager.GenerateCode()
+	if err != nil {
+		s.log.Warn("failed to generate verification code")
+		return fmt.Errorf("failed to generate verification code: %w", err)
+	}
 
-    hashedVerificationCode := s.verificationManager.HashVerificationCode(verificationCode)
-    expiresAt := time.Now().UTC().Add(15 * time.Minute)
+	hashedVerificationCode := s.verificationManager.HashVerificationCode(verificationCode)
+	expiresAt := time.Now().UTC().Add(15 * time.Minute)
 
-    if err := s.repo.SignupByEmail(
-        ctx,
-        user,
-        hashedVerificationCode,
-        &expiresAt,
-    ); err != nil {
-        return fmt.Errorf("signup failed: %w", err)
-    }
+	if err := s.repo.SignupByEmail(
+		ctx,
+		user,
+		hashedVerificationCode,
+		&expiresAt,
+	); err != nil {
+		return fmt.Errorf("signup failed: %w", err)
+	}
 
-    s.sendVerificationEmail(user.Email, verificationCode)
+	s.sendVerificationEmail(user.Email, verificationCode)
 
-    return nil
+	return nil
 }
 
 func (s *UserService) VerifyUser(
-    ctx context.Context,
-    email, submittedCode string,
+	ctx context.Context,
+	email, submittedCode string,
 ) (string, error) {
-    user, err := s.repo.GetByEmail(ctx, email)
-    if err != nil {
-        return "", fmt.Errorf("get user by email: %w", err)
-    }
+	user, err := s.repo.GetByEmail(ctx, email)
+	if err != nil {
+		return "", fmt.Errorf("get user by email: %w", err)
+	}
 
-    if user == nil {
-        return "", domain.ErrUserNotFound
-    }
+	if user == nil {
+		return "", domain.ErrUserNotFound
+	}
 
-    if user.IsVerified {
-        return "", fmt.Errorf("user already verified")
-    }
+	if user.IsVerified {
+		return "", fmt.Errorf("user already verified")
+	}
 
-    if user.VerificationExpiresAt == nil {
-        return "", fmt.Errorf("verification expiration is missing")
-    }
+	if user.VerificationExpiresAt == nil {
+		return "", fmt.Errorf("verification expiration is missing")
+	}
 
-    if user.VerificationExpiresAt.Before(time.Now().UTC()) {
-        return "", fmt.Errorf("verification code expired")
-    }
+	if user.VerificationExpiresAt.Before(time.Now().UTC()) {
+		return "", fmt.Errorf("verification code expired")
+	}
 
-    if !s.verificationManager.CompareHashAndCode(
-        user.VerificationHash,
-        submittedCode,
-    ) {
-        return "", fmt.Errorf("invalid verification code")
-    }
+	if !s.verificationManager.CompareHashAndCode(
+		user.VerificationHash,
+		submittedCode,
+	) {
+		return "", fmt.Errorf("invalid verification code")
+	}
 
-    if err := s.repo.MarkUserVerified(ctx, email); err != nil {
-        return "", fmt.Errorf("failed to verify user: %w", err)
-    }
+	if err := s.repo.MarkUserVerified(ctx, email); err != nil {
+		return "", fmt.Errorf("failed to verify user: %w", err)
+	}
 
-    token, err := s.tokenManager.GenerateToken(user.ID, user.Role)
-    if err != nil {
-        return "", fmt.Errorf("failed to generate JWT: %w", err)
-    }
+	token, err := s.tokenManager.GenerateToken(user.ID, user.Role)
+	if err != nil {
+		return "", fmt.Errorf("failed to generate JWT: %w", err)
+	}
 
-    return token, nil
+	return token, nil
 }
 
 func (s *UserService) LoginByEmail(ctx context.Context, email, password string) (string, error) {

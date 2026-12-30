@@ -43,9 +43,7 @@ func (s *S3Storage) Upload(
         return "", fmt.Errorf("failed to upload file to S3: %w", err)
     }
 
-    imageURL := s.cloudFrontURL + "/" + key
-
-    return imageURL, nil
+    return key, nil
 }
 
 func (s *S3Storage) Delete(ctx context.Context, key string) error {

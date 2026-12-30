@@ -29,7 +29,6 @@ const (
 type Order struct {
 	ID             int           `json:"id"`
 
-	//Customer 
 	CustomerName   string        `json:"customer_name"`
 	CustomerNumber *string       `json:"customer_number,omitempty"`
 	UserID         string        `json:"user_id"`

@@ -5,9 +5,9 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/anton-chornobai/beton.git/internal/modules/user/application"
-	"github.com/anton-chornobai/beton.git/internal/modules/user/domain"
-	jwtmanager "github.com/anton-chornobai/beton.git/internal/modules/user/infra/jwt"
+	"github.com/anton-chornobai/beton.git/internal/modules/auth/application"
+	"github.com/anton-chornobai/beton.git/internal/modules/auth/domain"
+	jwtmanager "github.com/anton-chornobai/beton.git/internal/modules/auth/infra/jwt"
 )
 
 type contextKey string

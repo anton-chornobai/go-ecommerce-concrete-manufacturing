@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/anton-chornobai/beton.git/internal/modules/user/domain"
+	"github.com/anton-chornobai/beton.git/internal/modules/auth/domain"
 )
 
 var ErrUserAlreadyExists = errors.New("user already exists")

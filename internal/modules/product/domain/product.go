@@ -70,6 +70,7 @@ type ProductImage struct {
 }
 type Size struct {
 	Width  int
+	Length int
 	Height int
 }
 

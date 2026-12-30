@@ -1,0 +1,15 @@
+type: object
+required:
+  - width
+  - length
+  - thickness
+properties:
+  width:
+    type: integer
+    example: 200
+  length:
+    type: integer
+    example: 100
+  thickness:
+    type: integer
+    example: 60

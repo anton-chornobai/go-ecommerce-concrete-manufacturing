@@ -2,16 +2,17 @@ package application
 
 import (
 	"context"
+	"github.com/anton-chornobai/beton.git/internal/modules/product/domain"
+	"github.com/google/uuid"
 	"io"
 	"log/slog"
-	"github.com/google/uuid"
-	"github.com/anton-chornobai/beton.git/internal/modules/product/domain"
 )
 
 type ProductService struct {
-	imageStorage ImageStorage
-	repo         domain.Repository
-	logger       *slog.Logger
+	imageStorage  ImageStorage
+	repo          domain.Repository
+	logger        *slog.Logger
+	cloudFrontURL string
 }
 
 type ImageStorage interface {
@@ -19,8 +20,8 @@ type ImageStorage interface {
 	Delete(ctx context.Context, imgURL string) error
 }
 
-func NewProductService(repo domain.Repository, storage ImageStorage, logger *slog.Logger) (*ProductService, error) {
-	return &ProductService{repo: repo, imageStorage: storage, logger: logger}, nil
+func NewProductService(repo domain.Repository, storage ImageStorage, logger *slog.Logger, cloudFrontURL string) (*ProductService, error) {
+	return &ProductService{repo: repo, imageStorage: storage, logger: logger, cloudFrontURL: cloudFrontURL}, nil
 }
 
 func (p *ProductService) GetProducts(ctx context.Context, limit int, status *domain.ProductStatus) ([]domain.Product, error) {

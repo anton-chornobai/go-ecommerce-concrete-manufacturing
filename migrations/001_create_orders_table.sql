@@ -92,6 +92,14 @@ ON user_contacts (email, created_at);
 CREATE INDEX idx_user_contacts_number_created_at
 ON user_contacts (number, created_at);
 
+CREATE TABLE product_image_outbox (
+    id      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    url        TEXT NOT NULL,
+    position   SMALLINT NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+)
+
 -- +goose Down
 
 DROP TABLE IF EXISTS order_item;

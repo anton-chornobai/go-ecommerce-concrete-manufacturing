@@ -1,0 +1,70 @@
+type: object
+required:
+  - id
+  - price
+  - title
+  - type
+  - status
+properties:
+  id:
+    type: integer
+    description: Unique identifier of the product.
+    example: 101
+
+  price:
+    type: integer
+    description: Price in the smallest currency unit.
+    example: 35000
+
+  title:
+    type: string
+    description: Name of the product.
+    example: Old Town Paving Stone
+
+  type:
+    type: string
+    description: Product category.
+    example: paving_stone
+
+  color:
+    type: string
+    nullable: true
+    example: Granite Gray
+
+  status:
+    $ref: "../openapi.yaml#/components/schemas/ProductStatus"
+
+  image_urls:
+    type: array
+    items:
+      $ref: "../openapi.yaml#/components/schemas/ProductImage"
+
+  description:
+    type: string
+    nullable: true
+
+  stock_quantity:
+    type: integer
+    nullable: true
+    example: 1200
+
+  weight:
+    type: integer
+    nullable: true
+    example: 45
+
+  rating:
+    type: integer
+    nullable: true
+    example: 5
+
+  size:
+    $ref: "./size.yaml"
+
+  created_at:
+    type: string
+    format: date-time
+
+  updated_at:
+    type: string
+    format: date-time

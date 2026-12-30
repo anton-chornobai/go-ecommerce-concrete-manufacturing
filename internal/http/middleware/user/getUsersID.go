@@ -6,7 +6,7 @@ import (
 
 	"net/http"
 
-	jwtmanager "github.com/anton-chornobai/beton.git/internal/modules/user/infra/jwt"
+	jwtmanager "github.com/anton-chornobai/beton.git/internal/modules/auth/infra/jwt"
 )
 
 type ContextKey string

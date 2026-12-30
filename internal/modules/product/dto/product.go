@@ -6,8 +6,6 @@ import (
 	"github.com/anton-chornobai/beton.git/internal/modules/product/domain"
 )
 
-
-
 type ProductPatchRequest struct {
 	Price           *int                  `schema:"price"`
 	Title           *string               `schema:"title"`

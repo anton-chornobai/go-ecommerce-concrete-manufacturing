@@ -5,15 +5,15 @@ import (
 	"net/http"
 
 	"github.com/anton-chornobai/beton.git/internal/http/handlers"
+	user_handler "github.com/anton-chornobai/beton.git/internal/http/handlers/auth"
 	product_handler "github.com/anton-chornobai/beton.git/internal/http/handlers/products"
-	user_handler "github.com/anton-chornobai/beton.git/internal/http/handlers/user"
 
 	"github.com/anton-chornobai/beton.git/internal/http/middleware"
 	userMiddleware "github.com/anton-chornobai/beton.git/internal/http/middleware/user"
+	userService "github.com/anton-chornobai/beton.git/internal/modules/auth/application"
 	contactService "github.com/anton-chornobai/beton.git/internal/modules/contact/application"
 	"github.com/anton-chornobai/beton.git/internal/modules/orders/application"
 	productService "github.com/anton-chornobai/beton.git/internal/modules/product/application"
-	userService "github.com/anton-chornobai/beton.git/internal/modules/user/application"
 )
 
 func SetUpRoutes(

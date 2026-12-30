@@ -1,4 +1,4 @@
-openapi: 3.0.3
+openapi: 3.2.1
 
 info:
   title: Beton OpenAPI
@@ -223,112 +223,7 @@ components:
 
   schemas:
     Product:
-      type: object
-      required:
-        - id
-        - price
-        - title
-        - type
-        - status
-      properties:
-        id:
-          type: integer
-          description: Unique identifier of the product.
-          example: 101
-
-        price:
-          type: integer
-          description: Price in the smallest currency unit.
-          example: 35000
-
-        title:
-          type: string
-          description: Name of the product.
-          example: Old Town Paving Stone
-
-        type:
-          type: string
-          description: Product category.
-          example: paving_stone
-
-        color:
-          type: string
-          nullable: true
-          example: Granite Gray
-
-        status:
-          $ref: "#/components/schemas/ProductStatus"
-
-        image_urls:
-          type: array
-          items:
-            $ref: "#/components/schemas/ProductImage"
-
-        description:
-          type: string
-          nullable: true
-
-        stock_quantity:
-          type: integer
-          nullable: true
-          example: 1200
-
-        weight:
-          type: integer
-          nullable: true
-          example: 45
-
-        rating:
-          type: integer
-          nullable: true
-          example: 5
-
-        size:
-          $ref: "#/components/schemas/Size"
-
-        created_at:
-          type: string
-          format: date-time
-
-        updated_at:
-          type: string
-          format: date-time
-
-    ProductStatus:
-      type: string
-      enum:
-        - displayed
-        - archived
-
-    ProductImage:
-      type: object
-      required:
-        - id
-        - product_id
-        - position
-        - url
-        - created_at
-      properties:
-        id:
-          type: string
-          format: uuid
-
-        product_id:
-          type: integer
-          example: 101
-
-        position:
-          type: integer
-          example: 1
-
-        url:
-          type: string
-          format: uri
-          example: https://cdn.beton.com/images/old-town-gray.jpg
-
-        created_at:
-          type: string
-          format: date-time
+      $ref: "./schemas/product.yaml"
 
     Size:
       type: object
@@ -346,62 +241,7 @@ components:
           example: 60
 
     Order:
-      type: object
-      description: Order information.
-      required:
-        - id
-        - total
-        - customer_name
-        - user_id
-        - order_name
-        - items
-        - status
-        - payment_status
+      $ref: "./schemas/order.yaml"
 
-      properties:
-        id:
-          type: integer
-        total:
-          type: integer
-        customer_name:
-          type: string
-        user_id:
-          type: string
-        order_name:
-          type: string
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/OrderItem"
-        status:
-        payment_status:
-          type:
-          $ref: "#/components/schemas/OrderItem"
-        customer_number:
-          type: string
-          nullable: true
-        discount:
-          type: integer
-          minimum: 0
-          nullable: true
-        shipping_address:
-          type: string
-          nullable: true
-        shipping_city:
-          type: string
-          nullable: true
-        shipping_postal_code:
-          type: string
-          nullable: true
-        created_at:
-          type: string
-          format: date-time
-        updated_at:
-          type: string
-          format: date-time
-  OrderItem:
-    type: object
-    properties:
-      id:
-        type: integer
-      
+    OrderItem:
+      $ref: "./schemas/orderItem.yaml"

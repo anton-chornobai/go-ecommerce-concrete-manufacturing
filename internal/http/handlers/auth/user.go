@@ -1,4 +1,4 @@
-package user
+package auth
 
 import (
 	"database/sql"
@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/anton-chornobai/beton.git/internal/modules/user/application"
+	"github.com/anton-chornobai/beton.git/internal/modules/auth/application"
 )
 
 type UserResponse struct {

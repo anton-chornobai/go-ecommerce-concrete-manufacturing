@@ -16,12 +16,12 @@ import (
 	productService "github.com/anton-chornobai/beton.git/internal/modules/product/application"
 	productRepo "github.com/anton-chornobai/beton.git/internal/modules/product/infra/postgres"
 
-	"github.com/anton-chornobai/beton.git/internal/modules/contact/application"
+	"github.com/anton-chornobai/beton.git/internal/modules/auth/application"
+	"github.com/anton-chornobai/beton.git/internal/modules/auth/infra"
+	service "github.com/anton-chornobai/beton.git/internal/modules/contact/application"
 	userContactRepo "github.com/anton-chornobai/beton.git/internal/modules/contact/infra"
-	"github.com/anton-chornobai/beton.git/internal/modules/user/application"
-	"github.com/anton-chornobai/beton.git/internal/modules/user/infra"
 
-	jwtmanager "github.com/anton-chornobai/beton.git/internal/modules/user/infra/jwt"
+	jwtmanager "github.com/anton-chornobai/beton.git/internal/modules/auth/infra/jwt"
 
 	s3storage "github.com/anton-chornobai/beton.git/internal/modules/product/infra/image_storage"
 	awsservice "github.com/aws/aws-sdk-go-v2/config"
@@ -49,7 +49,7 @@ func App(db *sql.DB, cfg *config.Config) http.Handler {
 		panic(err)
 	}
 	productRepo := &productRepo.ProductRepository{DB: db}
-	productService, err := productService.NewProductService(productRepo, imageStorage, log)
+	productService, err := productService.NewProductService(productRepo, imageStorage, log, cfg.S3.CloudFrontURL)
 	if err != nil {
 		log.Error("failed to create product service", "error", err)
 		panic(err)

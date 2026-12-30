@@ -1,0 +1,63 @@
+type: object
+description: Individual item within an order.
+required:
+  - id
+  - title
+  - type
+  - color
+  - material
+  - order_id
+  - product_id
+  - quantity
+  - unit_price
+  - size
+properties:
+  id:
+    type: string
+    format: uuid
+    description: Unique identifier of the order item.
+    example: 550e8400-e29b-41d4-a716-446655440000
+
+  title:
+    type: string
+    description: Name of the product at the time of ordering.
+    example: Old Town Paving Stone
+
+  type:
+    type: string
+    description: Product category.
+    example: paving_stone
+
+  color:
+    type: string
+    description: Color of the product.
+    example: Granite Gray
+
+  material:
+    type: string
+    description: Material of the product.
+    example: concrete
+
+  order_id:
+    type: integer
+    description: Unique identifier of the parent order.
+    example: 12
+
+  product_id:
+    type: integer
+    description: Unique identifier of the referenced product.
+    example: 101
+
+  quantity:
+    type: integer
+    minimum: 1
+    description: Number of units ordered.
+    example: 50
+
+  unit_price:
+    type: integer
+    description: Price per unit in the smallest currency unit.
+    example: 35000
+
+  size:
+    $ref: "./size.yaml"
