@@ -10,27 +10,29 @@ import (
 
 	"github.com/anton-chornobai/beton.git/internal/http/middleware"
 	userMiddleware "github.com/anton-chornobai/beton.git/internal/http/middleware/user"
-	userService "github.com/anton-chornobai/beton.git/internal/modules/auth/application"
+	authService "github.com/anton-chornobai/beton.git/internal/modules/auth/application"
 	contactService "github.com/anton-chornobai/beton.git/internal/modules/contact/application"
 	"github.com/anton-chornobai/beton.git/internal/modules/orders/application"
 	productService "github.com/anton-chornobai/beton.git/internal/modules/product/application"
+	userService "github.com/anton-chornobai/beton.git/internal/modules/user/application"
 )
 
 func SetUpRoutes(
 	logger *slog.Logger,
-	userService *userService.UserService,
+	authSvc *authService.UserService,
+	userQuerySvc *userService.UserService,
 	orderService *application.OrderService,
 	productService *productService.ProductService,
 	userContactService contactService.UserContactService,
 ) http.Handler {
 	authHandler := user_handler.AuthHandler{
-		UserService: userService,
+		UserService: authSvc,
 	}
 
 	productHandler := product_handler.NewProductsHandler(productService, logger)
 
 	userHandler := user_handler.UserHandler{
-		UserService: userService,
+		QueryService: userQuerySvc,
 	}
 
 	orderHandler := handlers.NewOrdersHandler(logger, orderService)
@@ -47,15 +49,13 @@ func SetUpRoutes(
 	//ORDERS
 	router.HandleFunc("GET /v1/orders", orderHandler.Get)
 	router.HandleFunc("POST /v1/orders", userMiddleware.GetUsersID(http.HandlerFunc(orderHandler.Create)))
-	router.Handle("DELETE /v1/orders/{id}", userMiddleware.AdminOnly(userService, http.HandlerFunc(orderHandler.Delete)))
+	router.Handle("DELETE /v1/orders/{id}", userMiddleware.AdminOnly(authSvc, http.HandlerFunc(orderHandler.Delete)))
 	//PRODUCTS
-	router.Handle("POST /v1/products", userMiddleware.AdminOnly(userHandler.UserService, http.HandlerFunc(productHandler.Create)))
-
+	router.Handle("POST /v1/products", userMiddleware.AdminOnly(authSvc, http.HandlerFunc(productHandler.Create)))
 	router.Handle("GET /v1/products", userMiddleware.GetUsersRoleWithContext(http.HandlerFunc(productHandler.GetProducts)))
-
 	router.Handle("GET /v1/products/{id}", http.HandlerFunc(productHandler.GetProductByID))
-	router.Handle("DELETE /v1/products/{id}", userMiddleware.AdminOnly(userService, http.HandlerFunc(productHandler.DeleteByID)))
-	router.Handle("PATCH /v1/products/{id}", userMiddleware.AdminOnly(userService, http.HandlerFunc(productHandler.Update)))
+	router.Handle("DELETE /v1/products/{id}", userMiddleware.AdminOnly(authSvc, http.HandlerFunc(productHandler.DeleteByID)))
+	router.Handle("PATCH /v1/products/{id}", userMiddleware.AdminOnly(authSvc, http.HandlerFunc(productHandler.Update)))
 	//CONTACTS
 	router.HandleFunc("POST /contacts", userContactHandler.Post)
 	router.HandleFunc("DELETE /contacts/{id}", userContactHandler.Delete)

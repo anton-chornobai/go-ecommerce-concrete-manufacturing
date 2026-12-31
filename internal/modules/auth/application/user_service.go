@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/anton-chornobai/beton.git/internal/modules/auth/domain"
-	jwtmanager "github.com/anton-chornobai/beton.git/internal/modules/auth/infra/jwt"
 	"github.com/anton-chornobai/beton.git/pkg/utils"
 )
 
@@ -73,12 +72,7 @@ func (s *UserService) SignupByEmail(
 	hashedVerificationCode := s.verificationManager.HashVerificationCode(verificationCode)
 	expiresAt := time.Now().UTC().Add(15 * time.Minute)
 
-	if err := s.repo.SignupByEmail(
-		ctx,
-		user,
-		hashedVerificationCode,
-		&expiresAt,
-	); err != nil {
+	if err := s.repo.SignupByEmail(ctx, user, hashedVerificationCode, &expiresAt); err != nil {
 		return fmt.Errorf("signup failed: %w", err)
 	}
 
@@ -112,10 +106,7 @@ func (s *UserService) VerifyUser(
 		return "", fmt.Errorf("verification code expired")
 	}
 
-	if !s.verificationManager.CompareHashAndCode(
-		user.VerificationHash,
-		submittedCode,
-	) {
+	if !s.verificationManager.CompareHashAndCode(user.VerificationHash, submittedCode) {
 		return "", fmt.Errorf("invalid verification code")
 	}
 
@@ -132,13 +123,11 @@ func (s *UserService) VerifyUser(
 }
 
 func (s *UserService) LoginByEmail(ctx context.Context, email, password string) (string, error) {
-	err := utils.ValidatePasswordAndEmail(email, password)
-	if err != nil {
+	if err := utils.ValidatePasswordAndEmail(email, password); err != nil {
 		return "", err
 	}
 
 	user, err := s.repo.LoginByEmail(ctx, email)
-
 	if err != nil {
 		return "", err
 	}
@@ -152,41 +141,11 @@ func (s *UserService) LoginByEmail(ctx context.Context, email, password string) 
 	}
 
 	token, err := s.tokenManager.GenerateToken(user.ID, user.Role)
-
 	if err != nil {
 		return "", fmt.Errorf("login failed: %w", err)
 	}
 
 	return token, nil
-}
-
-func (s *UserService) GetByPhone(number string) (*domain.User, error) {
-	user, err := s.repo.GetByPhone(number)
-	if err != nil {
-
-		return nil, err
-	}
-	return user, nil
-}
-
-func (s *UserService) GetByID(token string) (*domain.User, error) {
-
-	claims, err := jwtmanager.ValidateToken(token)
-	if err != nil {
-		return nil, fmt.Errorf("couldnt parse claims: %w", err)
-	}
-
-	id, ok := claims["sub"].(string)
-	if !ok || id == "" {
-		return nil, fmt.Errorf("sub claim missing or invalid")
-	}
-
-	user, err := s.repo.GetByID(id)
-	if err != nil {
-
-		return nil, err
-	}
-	return user, nil
 }
 
 func (s *UserService) IsAdmin(id string) (bool, error) {

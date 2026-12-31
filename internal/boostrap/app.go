@@ -25,6 +25,9 @@ import (
 
 	jwtmanager "github.com/anton-chornobai/beton.git/internal/modules/auth/infra/jwt"
 
+	userapplication "github.com/anton-chornobai/beton.git/internal/modules/user/application"
+	userpostgres "github.com/anton-chornobai/beton.git/internal/modules/user/infra/postgres"
+
 	s3storage "github.com/anton-chornobai/beton.git/internal/modules/product/infra/image_storage"
 	awsservice "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
@@ -32,38 +35,38 @@ import (
 
 func App(db *sql.DB, cfg *config.Config) http.Handler {
 	ctx := context.Background()
-	//LOGGER
 	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	//PASSWORD HASHER FOR USERS SERVICE
-	passwordHasher := &infra.PasswordHasher{}
-	// VERIFICATION 5 DIGIT CODE FOR THE USER SERVICE
-	verificationCodeManager := &infra.VerificationaCodeManager{}
-	// TOKEN
-	tokenManager := jwtmanager.NewTokenService()
-	//USER
-	userRepo := &userrepo.UserRepository{DB: db}
-	userService := application.NewUserService(userRepo, tokenManager, passwordHasher, log, verificationCodeManager)
 
-	// AWS S3 Image Storage
+	passwordHasher := &infra.PasswordHasher{}
+	verificationCodeManager := &infra.VerificationaCodeManager{}
+	tokenManager := jwtmanager.NewTokenService()
+
+	authRepo := &userrepo.UserRepository{DB: db}
+	authSvc := application.NewUserService(authRepo, tokenManager, passwordHasher, log, verificationCodeManager)
+
+	userQueryRepo := &userpostgres.UserRepository{DB: db}
+	userQuerySvc := userapplication.NewUserService(userQueryRepo)
+
 	imageStorage, err := NewS3Storage(ctx, cfg)
 	if err != nil {
 		log.Error("failed to initialize S3 storage", "error", err)
 		panic(err)
 	}
-	productRepo := &productRepo.ProductRepository{DB: db}
-	productService, err := productService.NewProductService(productRepo, imageStorage, log, cfg.S3.CloudFrontURL)
+
+	productRepository := &productRepo.ProductRepository{DB: db}
+	productSvc, err := productService.NewProductService(productRepository, imageStorage, log, cfg.S3.CloudFrontURL)
 	if err != nil {
 		log.Error("failed to create product service", "error", err)
 		panic(err)
 	}
-	//ORDER
-	ordersRepo := &ordersRepo.OrdersRepository{DB: db}
-	orderService := ordersApp.NewOrderService(ordersRepo, log)
-	//CONTACT
-	userContactRepo := &userContactRepo.UserContactRepository{DB: db}
-	userContactService := service.NewUserContactService(userContactRepo)
 
-	router := routes.SetUpRoutes(log, userService, orderService, productService, *userContactService)
+	ordersRepository := &ordersRepo.OrdersRepository{DB: db}
+	orderSvc := ordersApp.NewOrderService(ordersRepository, log)
+
+	userContactRepository := &userContactRepo.UserContactRepository{DB: db}
+	userContactSvc := service.NewUserContactService(userContactRepository)
+
+	router := routes.SetUpRoutes(log, authSvc, userQuerySvc, orderSvc, productSvc, *userContactSvc)
 
 	return router
 }
@@ -72,7 +75,6 @@ func NewS3Storage(ctx context.Context, cfg *config.Config) (*s3storage.S3Storage
 	awsCfg, err := awsservice.LoadDefaultConfig(
 		ctx, awsservice.WithRegion(cfg.S3.Region),
 	)
-
 	if err != nil {
 		return nil, fmt.Errorf("load AWS configuration: %w", err)
 	}

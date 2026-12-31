@@ -1,7 +1,6 @@
 package auth
 
 import (
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"log"
@@ -9,7 +8,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/anton-chornobai/beton.git/internal/modules/auth/application"
+	userapplication "github.com/anton-chornobai/beton.git/internal/modules/user/application"
 )
 
 type UserResponse struct {
@@ -24,25 +23,25 @@ type UserResponse struct {
 }
 
 type UserHandler struct {
-	UserService *application.UserService
+	QueryService *userapplication.UserService
 }
 
 func (s *UserHandler) GetByPhone() http.HandlerFunc {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var number struct{ Number string }
 
-		err := json.NewDecoder(r.Body).Decode(&number)
-		if err != nil {
+		if err := json.NewDecoder(r.Body).Decode(&number); err != nil {
 			http.Error(w, "invalid argument", http.StatusBadRequest)
 			return
 		}
 
-		user, err := s.UserService.GetByPhone(number.Number)
+		user, err := s.QueryService.GetByPhone(number.Number)
 		if err != nil {
 			log.Println(err)
 			http.Error(w, "invalid argument", http.StatusInternalServerError)
 			return
 		}
+
 		slog.New(slog.NewJSONHandler(os.Stdout, nil)).Warn("New user", "email:", user.Email)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
@@ -52,7 +51,6 @@ func (s *UserHandler) GetByPhone() http.HandlerFunc {
 			"message": "User",
 		}); err != nil {
 			http.Error(w, "failed to encode response: "+err.Error(), http.StatusInternalServerError)
-			return
 		}
 	})
 }
@@ -60,7 +58,7 @@ func (s *UserHandler) GetByPhone() http.HandlerFunc {
 func (s *UserHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	cookie, err := r.Cookie("jwt")
 	if err != nil {
-		if err == http.ErrNoCookie {
+		if errors.Is(err, http.ErrNoCookie) {
 			http.Error(w, "No session cookie", http.StatusUnauthorized)
 			return
 		}
@@ -68,14 +66,8 @@ func (s *UserHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	jwt := cookie.Value
-
-	user, err := s.UserService.GetByID(jwt)
+	user, err := s.QueryService.GetByID(cookie.Value)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			http.Error(w, "User not found", http.StatusNotFound)
-			return
-		}
 		log.Println("GetByID error:", err)
 		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return
