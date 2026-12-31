@@ -59,7 +59,10 @@ func (s *UserService) SignupByEmail(
 		return fmt.Errorf("signup failed: %w", err)
 	}
 
-	user := domain.CreateUserWithEmail(email, hashedPassword)
+	user, err := domain.CreateUserWithEmail(email, hashedPassword)
+	if err != nil {
+		return fmt.Errorf("failed to create user: %w", err)
+	}
 
 	verificationCode, err := s.verificationManager.GenerateCode()
 	if err != nil {

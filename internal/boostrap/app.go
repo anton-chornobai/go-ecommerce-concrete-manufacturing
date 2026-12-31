@@ -18,6 +18,8 @@ import (
 
 	"github.com/anton-chornobai/beton.git/internal/modules/auth/application"
 	"github.com/anton-chornobai/beton.git/internal/modules/auth/infra"
+	userrepo "github.com/anton-chornobai/beton.git/internal/modules/auth/infra/postgres/user"
+
 	service "github.com/anton-chornobai/beton.git/internal/modules/contact/application"
 	userContactRepo "github.com/anton-chornobai/beton.git/internal/modules/contact/infra"
 
@@ -39,7 +41,7 @@ func App(db *sql.DB, cfg *config.Config) http.Handler {
 	// TOKEN
 	tokenManager := jwtmanager.NewTokenService()
 	//USER
-	userRepo := &infra.UserRepository{DB: db}
+	userRepo := &userrepo.UserRepository{DB: db}
 	userService := application.NewUserService(userRepo, tokenManager, passwordHasher, log, verificationCodeManager)
 
 	// AWS S3 Image Storage

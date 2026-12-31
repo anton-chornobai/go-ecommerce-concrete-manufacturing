@@ -1,4 +1,4 @@
-package infra
+package userrepo
 
 import (
 	"context"
@@ -136,40 +136,6 @@ func (r *UserRepository) GetByPhone(number string) (*domain.User, error) {
 	return &user, nil
 }
 
-func (r *UserRepository) GetByEmail(ctx context.Context, email string) (*domain.User, error) {
-	var user domain.User
-
-	row := r.DB.QueryRowContext(
-		ctx,
-		`SELECT id, number, name, surname, role, email, created_at, address, verified, verification_hash, verification_expires_at
-		 FROM users
-		 WHERE email = $1`,
-		email,
-	)
-
-	err := row.Scan(
-		&user.ID,
-		&user.Number,
-		&user.Name,
-		&user.Surname,
-		&user.Role,
-		&user.Email,
-		&user.CreatedAt,
-		&user.Address,
-		&user.IsVerified,
-		&user.VerificationHash,
-		&user.VerificationExpiresAt,
-	)
-
-	if err != nil {
-		if err == sql.ErrNoRows {
-			return nil, fmt.Errorf("user not found")
-		}
-		return nil, err
-	}
-
-	return &user, nil
-}
 
 func (r *UserRepository) MarkUserVerified(ctx context.Context, email string) error {
 	res, err := r.DB.ExecContext(ctx, `
@@ -236,4 +202,39 @@ func (r *UserRepository) IsAdmin(id string) (bool, error) {
 	}
 
 	return isAdmin, nil
+}
+
+func (r *UserRepository) GetByEmail(ctx context.Context, email string) (*domain.User, error) {
+	var user domain.User
+
+	row := r.DB.QueryRowContext(
+		ctx,
+		`SELECT id, number, name, surname, role, email, created_at, address, verified, verification_hash, verification_expires_at
+		 FROM users
+		 WHERE email = $1`,
+		email,
+	)
+
+	err := row.Scan(
+		&user.ID,
+		&user.Number,
+		&user.Name,
+		&user.Surname,
+		&user.Role,
+		&user.Email,
+		&user.CreatedAt,
+		&user.Address,
+		&user.IsVerified,
+		&user.VerificationHash,
+		&user.VerificationExpiresAt,
+	)
+
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, fmt.Errorf("user not found")
+		}
+		return nil, err
+	}
+
+	return &user, nil
 }

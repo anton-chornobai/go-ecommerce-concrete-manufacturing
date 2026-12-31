@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/anton-chornobai/beton.git/internal/modules/auth/infra"
+	"github.com/anton-chornobai/beton.git/internal/modules/auth/infra/postgres/user"
 )
 
 type SignupEmailRequest struct {
@@ -34,7 +34,7 @@ func (s *AuthHandler) SignupByEmail(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		w.Header().Set("Content-Type", "application/json")
 
-		if errors.Is(err, infra.ErrUserAlreadyExists) {
+		if errors.Is(err, userrepo.ErrUserAlreadyExists) {
 			w.WriteHeader(http.StatusConflict)
 			json.NewEncoder(w).Encode(map[string]string{
 				"error": "This user already exists!",
