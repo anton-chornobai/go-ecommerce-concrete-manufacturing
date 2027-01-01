@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/anton-chornobai/beton.git/internal/modules/auth/domain"
-	"github.com/anton-chornobai/beton.git/pkg/utils"
 )
 
 type TokenManager interface {
@@ -49,7 +48,10 @@ func (s *UserService) SignupByEmail(
 	ctx context.Context,
 	email, password string,
 ) error {
-	if err := utils.ValidatePasswordAndEmail(email, password); err != nil {
+	if err := domain.ValidateEmail(email); err != nil {
+		return err
+	}
+	if err := domain.ValidatePassword(password); err != nil {
 		return err
 	}
 
@@ -123,7 +125,10 @@ func (s *UserService) VerifyUser(
 }
 
 func (s *UserService) LoginByEmail(ctx context.Context, email, password string) (string, error) {
-	if err := utils.ValidatePasswordAndEmail(email, password); err != nil {
+	if err := domain.ValidateEmail(email); err != nil {
+		return "", err
+	}
+	if err := domain.ValidatePassword(password); err != nil {
 		return "", err
 	}
 
