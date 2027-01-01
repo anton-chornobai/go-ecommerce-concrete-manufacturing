@@ -1,0 +1,14 @@
+type: object
+description: Returned whether or not the email is already registered.
+required: [signup_id, message]
+additionalProperties: false
+properties:
+  signup_id:
+    type: string
+    minLength: 1
+    description: Random value that ties a code to the signup that requested it.
+    examples: ["random-value"]
+  message:
+    type: string
+    description: Text for people.
+    examples: ["Перевірте пошту, щоб продовжити"]

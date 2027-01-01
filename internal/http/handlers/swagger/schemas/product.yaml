@@ -59,7 +59,7 @@ properties:
     example: 5
 
   size:
-    $ref: "./size.yaml"
+    $ref: "../openapi.yaml#/components/schemas/Dimensions"
 
   created_at:
     type: string

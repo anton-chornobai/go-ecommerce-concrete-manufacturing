@@ -1,0 +1,15 @@
+type: object
+description: Confirms the emailed code and creates the account.
+required: [signup_id, code]
+additionalProperties: false
+properties:
+  signup_id:
+    type: string
+    minLength: 1
+    description: Random value that ties a code to the signup that requested it.
+    examples: ["random-value"]
+  code:
+    type: string
+    pattern: '^\d{6}$'
+    description: 6-digit code from the email. Leading zeros are kept.
+    examples: ["042917"]

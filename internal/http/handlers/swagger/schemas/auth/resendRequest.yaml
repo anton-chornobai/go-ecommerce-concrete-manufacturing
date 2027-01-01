@@ -1,0 +1,10 @@
+type: object
+description: Asks for a new code.
+required: [signup_id]
+additionalProperties: false
+properties:
+  signup_id:
+    type: string
+    minLength: 1
+    description: Random value that ties a code to the signup that requested it.
+    examples: ["random-value"]

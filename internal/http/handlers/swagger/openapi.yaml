@@ -22,6 +22,33 @@ tags:
     description: Contact information submitted by clients.
 
 paths:
+  /v1/signup:
+    $ref: "./paths/auth.yaml#/signup"
+
+  /v1/verify:
+    $ref: "./paths/auth.yaml#/verify"
+
+  /v1/signup/resend:
+    $ref: "./paths/auth.yaml#/signupResend"
+
+  /v1/login:
+    $ref: "./paths/auth.yaml#/login"
+
+  /v1/logout:
+    $ref: "./paths/auth.yaml#/logout"
+
+  /v1/profile:
+    $ref: "./paths/auth.yaml#/profile"
+
+  /v1/password/forgot:
+    $ref: "./paths/auth.yaml#/passwordForgot"
+
+  /v1/password/reset:
+    $ref: "./paths/auth.yaml#/passwordReset"
+
+  /v1/password/change:
+    $ref: "./paths/auth.yaml#/passwordChange"
+
   /v1/products:
     get:
       operationId: getProducts
@@ -243,26 +270,53 @@ components:
     Error:
       $ref: "./schemas/common/error.yaml"
 
+    Money:
+      $ref: "./schemas/common/money.yaml"
+
+    Email:
+      $ref: "./schemas/common/email.yaml"
+
+    Phone:
+      $ref: "./schemas/common/phone.yaml"
+
+    Dimensions:
+      $ref: "./schemas/common/dimensions.yaml"
+
+    Pagination:
+      $ref: "./schemas/common/pagination.yaml"
+
     AuthUser:
       $ref: "./schemas/authUser.yaml"
 
+    SignupRequest:
+      $ref: "./schemas/auth/signupRequest.yaml"
+
+    SignupAccepted:
+      $ref: "./schemas/auth/signupAccepted.yaml"
+
+    VerifyRequest:
+      $ref: "./schemas/auth/verifyRequest.yaml"
+
+    ResendRequest:
+      $ref: "./schemas/auth/resendRequest.yaml"
+
+    LoginRequest:
+      $ref: "./schemas/auth/loginRequest.yaml"
+
+    SessionResponse:
+      $ref: "./schemas/auth/sessionResponse.yaml"
+
+    ForgotPasswordRequest:
+      $ref: "./schemas/auth/forgotPasswordRequest.yaml"
+
+    ResetPasswordRequest:
+      $ref: "./schemas/auth/resetPasswordRequest.yaml"
+
+    ChangePasswordRequest:
+      $ref: "./schemas/auth/changePasswordRequest.yaml"
+
     Product:
       $ref: "./schemas/product.yaml"
-
-    Size:
-      type: object
-      properties:
-        length:
-          type: integer
-          example: 200
-
-        width:
-          type: integer
-          example: 100
-
-        thickness:
-          type: integer
-          example: 60
 
     Order:
       $ref: "./schemas/order.yaml"

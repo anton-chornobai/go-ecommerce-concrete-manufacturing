@@ -1,0 +1,14 @@
+type: object
+description: Starts registration. The role is never accepted; new accounts are customers.
+required: [email, password]
+additionalProperties: false
+properties:
+  email:
+    $ref: "../../openapi.yaml#/components/schemas/Email"
+  password:
+    type: string
+    format: password
+    minLength: 15
+    maxLength: 72
+    description: At least 15 characters and at most 72 bytes in UTF-8 (a Cyrillic letter takes 2 bytes). No forced symbols. Common and breached passwords are rejected.
+    examples: ["a long enough password"]

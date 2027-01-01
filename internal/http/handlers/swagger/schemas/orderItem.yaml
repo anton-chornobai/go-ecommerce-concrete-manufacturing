@@ -60,4 +60,4 @@ properties:
     example: 35000
 
   size:
-    $ref: "./size.yaml"
+    $ref: "../openapi.yaml#/components/schemas/Dimensions"

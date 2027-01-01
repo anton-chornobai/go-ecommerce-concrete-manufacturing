@@ -1,0 +1,14 @@
+type: object
+description: Email and password login.
+required: [email, password]
+additionalProperties: false
+properties:
+  email:
+    $ref: "../../openapi.yaml#/components/schemas/Email"
+  password:
+    type: string
+    format: password
+    minLength: 1
+    maxLength: 72
+    description: An existing password. Length rules for new passwords do not apply. At most 72 bytes in UTF-8.
+    examples: ["a long enough password"]

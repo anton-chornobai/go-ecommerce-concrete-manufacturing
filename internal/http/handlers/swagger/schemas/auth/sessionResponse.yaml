@@ -1,0 +1,7 @@
+type: object
+description: The logged-in user. The session token is only sent in the cookie.
+required: [user]
+additionalProperties: false
+properties:
+  user:
+    $ref: "../../openapi.yaml#/components/schemas/AuthUser"
