@@ -1,0 +1,5 @@
+type: integer
+format: int64
+minimum: 0
+description: Amount in kopiykas (1/100 of a hryvnia). Never a decimal.
+examples: [35000]

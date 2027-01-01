@@ -1,0 +1,5 @@
+type: string
+format: email
+maxLength: 254
+description: Email address. The server trims and lowercases it.
+examples: [anton@example.com]

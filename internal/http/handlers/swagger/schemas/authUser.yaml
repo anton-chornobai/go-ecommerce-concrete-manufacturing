@@ -1,0 +1,28 @@
+type: object
+description: >
+  The logged-in user, as returned after login and by the profile endpoint.
+  The session token itself is never part of a response body.
+required:
+  - id
+  - email
+  - role
+properties:
+  id:
+    type: string
+    format: uuid
+    description: Unique identifier of the user.
+    example: 550e8400-e29b-41d4-a716-446655440000
+
+  email:
+    type: string
+    format: email
+    example: anton@example.com
+
+  role:
+    type: string
+    description: Determines what the user can access. Visitors without a session have no role.
+    enum:
+      - customer
+      - manager
+      - admin
+    example: customer

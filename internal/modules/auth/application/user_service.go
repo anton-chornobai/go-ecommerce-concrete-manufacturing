@@ -48,6 +48,7 @@ func (s *UserService) SignupByEmail(
 	ctx context.Context,
 	email, password string,
 ) error {
+	email = domain.NormalizeEmail(email)
 	if err := domain.ValidateEmail(email); err != nil {
 		return err
 	}
@@ -87,6 +88,8 @@ func (s *UserService) VerifyUser(
 	ctx context.Context,
 	email, submittedCode string,
 ) (string, error) {
+	email = domain.NormalizeEmail(email)
+
 	user, err := s.repo.GetByEmail(ctx, email)
 	if err != nil {
 		return "", fmt.Errorf("get user by email: %w", err)
@@ -125,10 +128,8 @@ func (s *UserService) VerifyUser(
 }
 
 func (s *UserService) LoginByEmail(ctx context.Context, email, password string) (string, error) {
+	email = domain.NormalizeEmail(email)
 	if err := domain.ValidateEmail(email); err != nil {
-		return "", err
-	}
-	if err := domain.ValidatePassword(password); err != nil {
 		return "", err
 	}
 

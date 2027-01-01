@@ -1,0 +1,37 @@
+type: object
+description: The body of every error response.
+required: [error]
+additionalProperties: false
+properties:
+  error:
+    type: object
+    required: [code, message]
+    additionalProperties: false
+    properties:
+      code:
+        type: string
+        description: Stable, machine-readable English identifier. Clients branch on this.
+        pattern: "^[a-z]+(_[a-z]+)*$"
+        examples: [validation_failed]
+      message:
+        type: string
+        description: Text for people, in Ukrainian. The wording may change.
+        examples: ["Перевірте введені дані"]
+      fields:
+        type: array
+        description: Present only for validation errors, one entry per problem.
+        items:
+          type: object
+          required: [field, code, message]
+          additionalProperties: false
+          properties:
+            field:
+              type: string
+              examples: [email]
+            code:
+              type: string
+              pattern: "^[a-z]+(_[a-z]+)*$"
+              examples: [invalid_format]
+            message:
+              type: string
+              examples: ["Некоректна електронна адреса"]

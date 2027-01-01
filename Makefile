@@ -14,3 +14,5 @@ migration_test:
 	goose -dir ./migrations postgres ${DB_TEST_CONN_STR} up
 test: 
 	go test -v ./...
+api_lint:
+	npx -y @redocly/cli@2.99.0 lint internal/http/handlers/swagger/openapi.yaml

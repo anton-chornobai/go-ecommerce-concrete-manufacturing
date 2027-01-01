@@ -1,5 +1,4 @@
-openapi: 3.2.1
-
+openapi: 3.1.0
 info:
   title: Beton OpenAPI
   version: 1.0.0
@@ -107,7 +106,7 @@ paths:
       description: Returns a paginated list of orders.
 
       security:
-        - BearerAuth: []
+        - SessionCookie: []
 
       parameters:
         - name: limit
@@ -177,10 +176,11 @@ paths:
       tags:
         - Order
       summary: Create order
-      description: Creates a new order.
+      description: Creates a new order. Login is optional; guests must provide valid contact details.
 
       security:
-        - BearerAuth: []
+        - SessionCookie: []
+        - {}
 
       responses:
         "201":
@@ -199,7 +199,7 @@ paths:
       description: Deletes an order by its unique identifier.
 
       security:
-        - BearerAuth: []
+        - SessionCookie: []
 
       parameters:
         - name: id
@@ -215,13 +215,37 @@ paths:
 
 components:
   securitySchemes:
-    BearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-      description: JWT used to authenticate the requester.
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-session
+      description: Random session token set by the server after login or email verification.
+
+  responses:
+    BadRequest:
+      $ref: "./responses/errors.yaml#/BadRequest"
+    Unauthorized:
+      $ref: "./responses/errors.yaml#/Unauthorized"
+    Forbidden:
+      $ref: "./responses/errors.yaml#/Forbidden"
+    NotFound:
+      $ref: "./responses/errors.yaml#/NotFound"
+    Conflict:
+      $ref: "./responses/errors.yaml#/Conflict"
+    UnprocessableEntity:
+      $ref: "./responses/errors.yaml#/UnprocessableEntity"
+    TooManyRequests:
+      $ref: "./responses/errors.yaml#/TooManyRequests"
+    InternalError:
+      $ref: "./responses/errors.yaml#/InternalError"
 
   schemas:
+    Error:
+      $ref: "./schemas/common/error.yaml"
+
+    AuthUser:
+      $ref: "./schemas/authUser.yaml"
+
     Product:
       $ref: "./schemas/product.yaml"
 

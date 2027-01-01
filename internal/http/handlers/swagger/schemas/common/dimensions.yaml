@@ -1,0 +1,17 @@
+type: object
+description: Size of one unit, in whole millimetres.
+required: [length, width, thickness]
+additionalProperties: false
+properties:
+  length:
+    type: integer
+    minimum: 1
+    examples: [200]
+  width:
+    type: integer
+    minimum: 1
+    examples: [100]
+  thickness:
+    type: integer
+    minimum: 1
+    examples: [60]
