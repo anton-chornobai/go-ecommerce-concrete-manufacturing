@@ -1,0 +1,93 @@
+BadRequest:
+  description: The request is malformed or a field is invalid.
+  content:
+    application/json:
+      schema:
+        $ref: "../openapi.yaml#/components/schemas/Error"
+      example:
+        error:
+          code: validation_failed
+          message: "Перевірте введені дані"
+
+Unauthorized:
+  description: No valid session, or wrong credentials at login.
+  content:
+    application/json:
+      schema:
+        $ref: "../openapi.yaml#/components/schemas/Error"
+      example:
+        error:
+          code: unauthenticated
+          message: "Увійдіть, щоб продовжити"
+
+Forbidden:
+  description: Logged in, but the role does not allow this.
+  content:
+    application/json:
+      schema:
+        $ref: "../openapi.yaml#/components/schemas/Error"
+      example:
+        error:
+          code: forbidden
+          message: "Доступ заборонено"
+
+NotFound:
+  description: The resource does not exist.
+  content:
+    application/json:
+      schema:
+        $ref: "../openapi.yaml#/components/schemas/Error"
+      example:
+        error:
+          code: not_found
+          message: "Не знайдено"
+
+Conflict:
+  description: The request conflicts with the current state, such as a duplicate title.
+  content:
+    application/json:
+      schema:
+        $ref: "../openapi.yaml#/components/schemas/Error"
+      example:
+        error:
+          code: conflict
+          message: "Такий запис уже існує"
+
+UnprocessableEntity:
+  description: The input is valid but breaks a business rule.
+  content:
+    application/json:
+      schema:
+        $ref: "../openapi.yaml#/components/schemas/Error"
+      example:
+        error:
+          code: rule_violation
+          message: "Неможливо виконати цю дію"
+
+TooManyRequests:
+  description: Rate limit exceeded.
+  headers:
+    Retry-After:
+      description: Seconds to wait before trying again.
+      schema:
+        type: integer
+        minimum: 1
+  content:
+    application/json:
+      schema:
+        $ref: "../openapi.yaml#/components/schemas/Error"
+      example:
+        error:
+          code: rate_limited
+          message: "Забагато спроб, спробуйте пізніше"
+
+InternalError:
+  description: Unexpected server error. Internal details are only logged.
+  content:
+    application/json:
+      schema:
+        $ref: "../openapi.yaml#/components/schemas/Error"
+      example:
+        error:
+          code: internal_error
+          message: "Щось пішло не так"
